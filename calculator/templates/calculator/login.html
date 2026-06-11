@@ -1,0 +1,34 @@
+{% extends "calculator/base.html" %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>🔐 Вход в аккаунт</h1>
+    
+    {% if error %}
+    <div class="msg error" style="background:#f8d7da; color:#721c24; padding:10px; border-radius:8px; margin-bottom:20px;">
+        ⚠️ {{ error }}
+    </div>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="username">Логин</label>
+            <input type="text" name="username" id="username" class="form-input" required placeholder="Введите логин">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Пароль</label>
+            <input type="password" name="password" id="password" class="form-input" required placeholder="Введите пароль">
+        </div>
+        
+        <button type="submit" class="btn">Войти</button>
+    </form>
+    
+    <p style="text-align: center; margin-top: 20px;">
+        Нет аккаунта? <a href="{% url 'calculator:register' %}" style="color: #667eea;">Зарегистрироваться</a>
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "calculator/base.html" %}
+
+{% block title %}Профиль{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h1>👤 Профиль: {{ user.username }}</h1>
+    
+    <!-- Статистика -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <h3>Всего вычислений</h3>
+            <div class="number">{{ total }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Сегодня</h3>
+            <div class="number">{{ today }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>За 7 дней</h3>
+            <div class="number">{{ week }}</div>
+        </div>
+        <div class="stat-card">
+            <h3>Популярная операция</h3>
+            <div class="number">{{ popular_op }}</div>
+        </div>
+    </div>
+    
+    <!-- История вычислений -->
+    <h2 style="margin-top: 30px;">📜 История вычислений</h2>
+    
+    {% if calculations %}
+    <form method="post" action="{% url 'calculator:clear_history' %}" style="margin-bottom: 20px; text-align: right;">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-small btn-danger" style="background: #dc3545; width: auto;" onclick="return confirm('Вы уверены, что хотите очистить всю историю?')">🗑️ Очистить историю</button>
+    </form>
+    
+    <table class="history-table">
+        <thead>
+            <tr>
+                <th>Выражение</th>
+                <th>Результат</th>
+                <th>Дата</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for calc in calculations %}
+            <tr>
+                <td>
+                    {% if calc.operation == 'add' %}
+                        {{ calc.num1 }} + {{ calc.num2 }}
+                    {% elif calc.operation == 'subtract' %}
+                        {{ calc.num1 }} - {{ calc.num2 }}
+                    {% elif calc.operation == 'multiply' %}
+                        {{ calc.num1 }} × {{ calc.num2 }}
+                    {% elif calc.operation == 'divide' %}
+                        {{ calc.num1 }} ÷ {{ calc.num2 }}
+                    {% endif %}
+                </td>
+                <td>
+                    {% if calc.error_message %}
+                        <span class="error-message">❌ {{ calc.error_message }}</span>
+                    {% else %}
+                        <strong>{{ calc.result }}</strong>
+                    {% endif %}
+                </td>
+                <td>{{ calc.created_at|date:"d.m.Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="text-align: center; color: #666; padding: 40px;">
+        У вас пока нет вычислений. <br>
+        <a href="{% url 'calculator:index' %}" style="color: #667eea;">Перейти к калькулятору</a>
+    </p>
+    {% endif %}
+</div>
+{% endblock %}
